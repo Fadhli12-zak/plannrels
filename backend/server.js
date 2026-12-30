@@ -13,24 +13,39 @@ const JWT_SECRET = process.env.JWT_SECRET;
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
 const BUCKET = 'planner-photos';
 
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !JWT_SECRET) {
-  console.error('❌ Pastikan SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, dan JWT_SECRET sudah diisi di backend/.env');
-  process.exit(1);
-}
+const missingEnv = [];
+if (!SUPABASE_URL) missingEnv.push('SUPABASE_URL');
+if (!SUPABASE_SERVICE_ROLE_KEY) missingEnv.push('SUPABASE_SERVICE_ROLE_KEY');
+if (!JWT_SECRET) missingEnv.push('JWT_SECRET');
 
 // Admin client (bypass RLS secara aman di server, selalu filter by req.user.id)
-const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { autoRefreshToken: false, persistSession: false }
-});
+const admin = missingEnv.length === 0
+  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false }
+    })
+  : null;
 
 // Client untuk verifikasi password saat login
-const authClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY || SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { autoRefreshToken: false, persistSession: false }
-});
+const authClient = missingEnv.length === 0
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY || SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false }
+    })
+  : null;
 
 const app = express();
 app.use(cors({ origin: FRONTEND_ORIGIN.split(',').map(s => s.trim()), credentials: true }));
 app.use(express.json({ limit: '5mb' }));
+
+// Jangan crash fungsi serverless kalau env kurang — kirim pesan JSON yang jelas
+app.use((req, res, next) => {
+  if (req.path === '/api/health') return next();
+  if (missingEnv.length > 0) {
+    return res.status(500).json({
+      error: `Environment variable belum lengkap di server: ${missingEnv.join(', ')}`
+    });
+  }
+  next();
+});
 
 const upload = multer({
   storage: multer.memoryStorage(),
