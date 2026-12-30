@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { api, setPreviewMode, setToken } from '../core/api.js';
+import { api, setToken } from '../core/api.js';
 
 export function AuthScreen({ onSuccess }) {
   const [mode, setMode] = useState('login');
@@ -73,18 +73,6 @@ export function AuthScreen({ onSuccess }) {
             style={{ background: 'transparent', borderColor: 'transparent', boxShadow: 'none', color: 'var(--blue)' }}
           >
             {mode === 'login' ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Masuk'}
-          </button>
-        </div>
-        <div className="row" style={{ justifyContent: 'center', marginTop: 4 }}>
-          <button
-            type="button"
-            onClick={() => {
-              setPreviewMode(true);
-              onSuccess({ id: 'preview', email: 'preview@local' });
-            }}
-            style={{ fontSize: 12 }}
-          >
-            Preview UI (Tanpa Login)
           </button>
         </div>
       </form>

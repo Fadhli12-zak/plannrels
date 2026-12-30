@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen.jsx';
-import { api, getToken, isPreviewMode, setPreviewMode, setToken } from './core/api.js';
+import { api, getToken, setToken } from './core/api.js';
 import { mountPlanner } from './core/app.js';
 
 export default function App() {
@@ -8,11 +8,6 @@ export default function App() {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    if (isPreviewMode()) {
-      setUser({ id: 'preview', email: 'preview@local' });
-      setChecking(false);
-      return;
-    }
     const token = getToken();
     if (!token) { setChecking(false); return; }
     api.me()
@@ -25,7 +20,6 @@ export default function App() {
     if (!user) return;
     window.plannerLogout = () => {
       setToken('');
-      setPreviewMode(false);
       location.reload();
     };
     let cleanup = null;
