@@ -95,10 +95,11 @@ export async function mountPlanner(user) {
     await loadInitialData();
     note('');
     render();
-  } catch {
-    note('Your data could not be read. Reload this page.');
+  } catch (err) {
+    const msg = err?.message || 'Your data could not be read. Reload this page.';
+    note(msg);
     if ($('app')) {
-      $('app').innerHTML = '<main><div class="card">Your data could not be read yet. Reload this page.</div></main>';
+      $('app').innerHTML = `<main><div class="card"><h2>Gagal membaca data</h2><p class="mute">${esc(msg)}</p><div class="row"><button class="main" onclick="location.reload()">Reload</button><button onclick="window.plannerLogout?.()">Log out</button></div></div></main>`;
     }
   }
 
