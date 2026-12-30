@@ -26,15 +26,10 @@ export function AuthScreen({ onSuccess }) {
   };
 
   return (
-    <main style={{ display: 'grid', placeItems: 'center', minHeight: '100vh', padding: 20 }}>
+    <main style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: 20 }}>
       <form className="card setup" data-react="1" onSubmit={handleSubmit} style={{ margin: 0 }}>
-        <p className="date">2027 PLANNER</p>
-        <h1 style={{ marginTop: 6 }}>{mode === 'login' ? 'Welcome back' : 'Create account'}</h1>
-        <p className="mute" style={{ marginBottom: 14 }}>
-          {mode === 'login'
-            ? 'Masuk untuk sinkronisasi otomatis di MacBook & HP (sesi berlaku 7 hari).'
-            : 'Daftar langsung aktif tanpa konfirmasi email.'}
-        </p>
+        <p className="date">PLANNER</p>
+        <h1 style={{ marginTop: 6, marginBottom: 14 }}>{mode === 'login' ? 'Welcome back' : 'Create account'}</h1>
         <div className="row">
           <input
             type="email"
