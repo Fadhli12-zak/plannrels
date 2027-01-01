@@ -43,24 +43,30 @@ function TransactionHistoryPage() {
   let pageIndex = Math.max(0, Math.min(state.txPage || 0, months.length - 1));
   const activeMonth = months[pageIndex];
 
-  const scoped = isRange
+  const scopedAll = isRange
     ? all.filter(x => {
         const d = x.date || '';
         return (!state.txFrom || d >= state.txFrom) && (!state.txTo || d <= state.txTo);
       })
-    : all.filter(x => (x.date || '').slice(0, 7) === activeMonth);
+    : all;
 
-  const filtered = scoped.filter(matchesType);
+  // Stats & category breakdown reflect ALL data when "All" is selected (or the custom range)
+  const summaryFiltered = scopedAll.filter(matchesType);
   const sum = (arr, t) => arr.filter(x => x.type === t).reduce((a, x) => a + x.amt, 0);
-  const inc = sum(filtered, 'in');
-  const out = sum(filtered, 'out');
-  const outAll = sum(scoped, 'out');
+  const inc = sum(summaryFiltered, 'in');
+  const out = sum(summaryFiltered, 'out');
+  const outAll = sum(scopedAll, 'out');
+
+  // Table rows paginate per month in "All" mode, or show all matching rows in "Custom date range"
+  const tableRows = isRange
+    ? summaryFiltered
+    : all.filter(x => (x.date || '').slice(0, 7) === activeMonth).filter(matchesType);
 
   const subtitle = isRange
     ? `${state.txFrom || 'Start'} → ${state.txTo || 'Now'}`
-    : monthLabel(activeMonth);
+    : 'All time';
 
-  return `${title('Transaction history', `${filtered.length} items`)}
+  return `${title('Transaction history', `${summaryFiltered.length} items`)}
   <div class="row head" style="margin-top:-6px">
     <button type="button" id="tx-back" data-moneyview="overview">← Back to Money</button>
   </div>
@@ -70,21 +76,14 @@ function TransactionHistoryPage() {
       <h2>Filter &amp; rentang waktu</h2>
       <span class="mute"><b>${esc(subtitle)}</b></span>
     </div>
-    ${chips('txmode', ['all', 'range'], state.txMode || 'all', v => (v === 'all' ? 'All (per month)' : 'Custom date range'))}
+    ${chips('txmode', ['all', 'range'], state.txMode || 'all', v => (v === 'all' ? 'All' : 'Custom date range'))}
     ${
       isRange
         ? `<div class="fields" style="margin-top:12px">
             <label class="mute">From date<input type="date" id="tx-from" value="${esc(state.txFrom || '')}"></label>
             <label class="mute">To date<input type="date" id="tx-to" value="${esc(state.txTo || '')}"></label>
           </div>`
-        : `<div class="chips" style="margin-top:12px">
-            ${months
-              .map(
-                (ym, idx) =>
-                  `<button type="button" data-txpage="${idx}" aria-pressed="${idx === pageIndex}">${monthLabel(ym)}</button>`
-              )
-              .join('')}
-          </div>`
+        : ''
     }
     ${chips('txtypefilter', ['all', 'out', 'in'], typeFilter, v =>
       v === 'all' ? 'All types' : v === 'out' ? 'Expense' : 'Income'
@@ -93,22 +92,22 @@ function TransactionHistoryPage() {
       <div><p class="mute">Income</p><b class="in">${rp(inc)}</b></div>
       <div><p class="mute">Expenses</p><b class="out">${rp(out)}</b></div>
       <div><p class="mute">Net</p><b>${rp(inc - out)}</b></div>
-      <div><p class="mute">Transactions</p><b>${filtered.length}</b></div>
+      <div><p class="mute">Transactions</p><b>${summaryFiltered.length}</b></div>
     </div>
   </section>
 
   <section class="card">
     <h2>Spending by category</h2>
-    ${categoryBreakdown(scoped, outAll)}
+    ${categoryBreakdown(scopedAll, outAll)}
   </section>
 
   <section class="card">
     <div class="row between head">
       <h2>${isRange ? 'Filtered transactions' : monthLabel(activeMonth)}</h2>
-      <span class="mute">${filtered.length} transaksi</span>
+      <span class="mute">${tableRows.length} transaksi</span>
     </div>
     ${
-      filtered.length
+      tableRows.length
         ? `<div class="tx-wrap">
             <table class="tx-table">
               <thead>
@@ -122,7 +121,7 @@ function TransactionHistoryPage() {
                 </tr>
               </thead>
               <tbody>
-                ${filtered
+                ${tableRows
                   .map(
                     x => `<tr>
                       <td style="white-space:nowrap">${x.date ? fmt(asDate(x.date), { day: 'numeric', month: 'short', year: 'numeric' }) : '–'}</td>
