@@ -286,17 +286,27 @@ export function attachEvents() {
       put(k, { items: [...items(k), x] });
     }
     else if (f.id === 'edittx') {
-      const docKey = f.dataset.doc;
+      const oldDoc = f.dataset.doc;
       const id = f.dataset.id;
       const amt = digits($('etx-amt').value);
-      if (!amt) return;
-      const patch = {
-        note: $('etx-note').value.trim(),
+      const date = $('etx-date').value;
+      if (!amt || !date) return;
+      const newDoc = 'tx-' + date.slice(0, 7);
+      const updated = {
+        id,
+        type: $('etx-type').value,
+        cat: $('etx-cat').value,
         amt,
-        cat: $('etx-cat').value
+        note: $('etx-note').value.trim(),
+        date
       };
       state.editingTxId = null;
-      put(docKey, { items: editItem(docKey, id, patch) });
+      if (newDoc === oldDoc) {
+        put(oldDoc, { items: editItem(oldDoc, id, updated) });
+      } else {
+        put(oldDoc, { items: items(oldDoc).filter(x => x.id !== id) }, true);
+        put(newDoc, { items: [...items(newDoc), updated] });
+      }
     }
     else if (f.dataset.add) {
       const k = f.dataset.add;
@@ -345,6 +355,7 @@ export function attachEvents() {
     else if (s.rdone) put(rkey(), { done: { ...get(rkey()).done, [s.rdone]: el.checked } });
     else if (el.id === 'moodday') { if (el.value && el.value <= iso(new Date())) { state.ysel = el.value; state.yr = +state.ysel.slice(0, 4); setTimeout(triggerRender, 200); } }
     else if (el.id === 'tx-type') $('tx-cat').innerHTML = CATS[el.value].map(c => `<option>${esc(c)}</option>`).join('');
+    else if (el.id === 'etx-type') $('etx-cat').innerHTML = CATS[el.value].map(c => `<option>${esc(c)}</option>`).join('');
     else if (el.id === 'tx-from') { state.txFrom = el.value; triggerRender(); }
     else if (el.id === 'tx-to') { state.txTo = el.value; triggerRender(); }
     else if (s.hamt) {

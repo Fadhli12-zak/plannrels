@@ -29,6 +29,24 @@ function categoryBreakdown(list, outTotal) {
     : '<p class="mute">No expenses yet.</p>';
 }
 
+const renderTxEditForm = (x, docKey) => `
+  <form id="edittx" class="tx-edit-card" data-doc="${docKey}" data-id="${x.id}" data-keep>
+    <div class="fields" style="margin-top:0">
+      <select id="etx-type" aria-label="Type">
+        <option value="out" ${x.type === 'out' ? 'selected' : ''}>Expense</option>
+        <option value="in" ${x.type === 'in' ? 'selected' : ''}>Income</option>
+      </select>
+      <select id="etx-cat" aria-label="Category">${CATS[x.type].map(c => `<option ${c === (x.cat || 'Other') ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <input id="etx-amt" inputmode="numeric" value="${x.amt.toLocaleString('id-ID')}" placeholder="Amount (Rp)" required aria-label="Amount">
+      <input id="etx-note" value="${esc(x.note)}" placeholder="Description" maxlength="80" aria-label="Description">
+      <input type="date" id="etx-date" value="${esc(x.date)}" required aria-label="Date">
+    </div>
+    <div class="row">
+      <button type="submit" class="main">Save</button>
+      <button type="button" data-txcancel="1">Cancel</button>
+    </div>
+  </form>`;
+
 function TransactionHistoryPage() {
   const all = allTransactions();
   const typeFilter = state.txTypeFilter || 'all';
@@ -122,15 +140,20 @@ function TransactionHistoryPage() {
               </thead>
               <tbody>
                 ${tableRows
-                  .map(
-                    x => `<tr>
-                      <td style="white-space:nowrap">${x.date ? fmt(asDate(x.date), { day: 'numeric', month: 'short', year: 'numeric' }) : '–'}</td>
-                      <td>${esc(x.note || '–')}</td>
-                      <td><span class="tx-pill">${esc(x.cat || 'Other')}</span></td>
-                      <td><span class="tx-pill ${x.type}">${x.type === 'in' ? 'Income' : 'Expense'}</span></td>
-                      <td class="r"><b class="${x.type}">${x.type === 'in' ? '+' : '−'}${rp(x.amt)}</b></td>
-                      <td class="r"><button type="button" data-rm="${x._doc}" data-id="${x.id}" aria-label="Delete">✕</button></td>
-                    </tr>`
+                  .map(x =>
+                    state.editingTxId === x.id
+                      ? `<tr><td colspan="6" style="padding:6px 0">${renderTxEditForm(x, x._doc)}</td></tr>`
+                      : `<tr>
+                          <td style="white-space:nowrap">${x.date ? fmt(asDate(x.date), { day: 'numeric', month: 'short', year: 'numeric' }) : '–'}</td>
+                          <td>${esc(x.note || '–')}</td>
+                          <td><span class="tx-pill">${esc(x.cat || 'Other')}</span></td>
+                          <td><span class="tx-pill ${x.type}">${x.type === 'in' ? 'Income' : 'Expense'}</span></td>
+                          <td class="r"><b class="${x.type}">${x.type === 'in' ? '+' : '−'}${rp(x.amt)}</b></td>
+                          <td class="r" style="white-space:nowrap">
+                            <button type="button" data-txedit="${x.id}" style="padding:5px 10px;font-size:12px;margin-right:4px">Edit</button>
+                            <button type="button" data-rm="${x._doc}" data-id="${x.id}" aria-label="Delete" style="padding:5px 10px;font-size:12px">✕</button>
+                          </td>
+                        </tr>`
                   )
                   .join('')}
               </tbody>
@@ -172,17 +195,7 @@ export function MoneyPage() {
   const renderRecentRow = x => {
     const docKey = 'tx-' + state.ym;
     if (state.editingTxId === x.id) {
-      return `<form id="edittx" class="tx-edit-card" data-doc="${docKey}" data-id="${x.id}" data-keep>
-        <div class="fields" style="margin-top:0">
-          <input id="etx-note" value="${esc(x.note)}" placeholder="Description" maxlength="80" aria-label="Description">
-          <input id="etx-amt" inputmode="numeric" value="${x.amt.toLocaleString('id-ID')}" placeholder="Amount (Rp)" required aria-label="Amount">
-          <select id="etx-cat" aria-label="Category">${CATS[x.type].map(c => `<option ${c === (x.cat || 'Other') ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-        </div>
-        <div class="row">
-          <button type="submit" class="main">Save</button>
-          <button type="button" data-txcancel="1">Cancel</button>
-        </div>
-      </form>`;
+      return renderTxEditForm(x, docKey);
     }
     return `<div class="tx-item">
       <div class="tx-item-info">
