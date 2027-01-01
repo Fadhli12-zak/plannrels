@@ -24,6 +24,7 @@ export const state = {
   txTo: iso(new Date()),
   txTypeFilter: 'all',
   txPage: 0,
+  editingTxId: null,
   yr: Math.max(2026, new Date().getFullYear()),
   ysel: null,
   rm: new Date().getFullYear() === 2027 ? new Date().getMonth() : 0,

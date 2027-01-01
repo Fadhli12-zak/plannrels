@@ -1,4 +1,4 @@
-import { chips, pick, title } from '../components/ui.js';
+import { chips, title } from '../components/ui.js';
 import { CATS, MONTHS } from '../core/constants.js';
 import { docs, get, items, state } from '../core/store.js';
 import { asDate, esc, fmt, iso, rp } from '../core/utils.js';
@@ -169,9 +169,40 @@ export function MoneyPage() {
 
   const recentTx = [...tx].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
 
+  const renderRecentRow = x => {
+    const docKey = 'tx-' + state.ym;
+    if (state.editingTxId === x.id) {
+      return `<form id="edittx" class="tx-edit-card" data-doc="${docKey}" data-id="${x.id}" data-keep>
+        <div class="fields" style="margin-top:0">
+          <input id="etx-note" value="${esc(x.note)}" placeholder="Description" maxlength="80" aria-label="Description">
+          <input id="etx-amt" inputmode="numeric" value="${x.amt.toLocaleString('id-ID')}" placeholder="Amount (Rp)" required aria-label="Amount">
+          <select id="etx-cat" aria-label="Category">${CATS[x.type].map(c => `<option ${c === (x.cat || 'Other') ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        </div>
+        <div class="row">
+          <button type="submit" class="main">Save</button>
+          <button type="button" data-txcancel="1">Cancel</button>
+        </div>
+      </form>`;
+    }
+    return `<div class="tx-item">
+      <div class="tx-item-info">
+        <b>${esc(x.note || 'Tanpa keterangan')}</b>
+        <div class="tx-item-meta">
+          <span>${+x.date.slice(8)}/${+x.date.slice(5, 7)}</span>
+          <span class="tx-pill">${esc(x.cat || 'Other')}</span>
+        </div>
+      </div>
+      <div class="tx-item-right">
+        <b class="${x.type}">${x.type === 'in' ? '+' : '−'}${rp(x.amt)}</b>
+        <button type="button" data-txedit="${x.id}">Edit</button>
+        <button type="button" data-rm="${docKey}" data-id="${x.id}" aria-label="Delete">✕</button>
+      </div>
+    </div>`;
+  };
+
   return `${title('Money')}<section class="card"><div class="row between head"><button id="mprev" data-ym="-1" aria-label="Previous month">‹</button><h2>${MONTHS[+state.ym.slice(5) - 1]} ${state.ym.slice(0, 4)}</h2><button id="mnext" data-ym="1" aria-label="Next month">›</button></div><div class="stats"><div><p class="mute">Income</p><b class="in">${rp(inc)}</b></div><div><p class="mute">Expenses</p><b class="out">${rp(out)}</b></div><div><p class="mute">Left</p><b>${rp(inc - out)}</b></div></div></section>
   <section class="card"><h2>Add a transaction</h2><form id="addtx" data-keep><div class="fields"><select id="tx-type" aria-label="Type"><option value="out">Expense</option><option value="in">Income</option></select><select id="tx-cat" aria-label="Category">${CATS.out.map(c => `<option>${esc(c)}</option>`).join('')}</select><input id="tx-amt" inputmode="numeric" placeholder="Amount (Rp)" required aria-label="Amount"><input id="tx-note" placeholder="Description (optional)" maxlength="80" aria-label="Description"><input type="date" id="tx-date" value="${state.ym === now.slice(0, 7) ? now : state.ym + '-01'}" required aria-label="Date"></div><div class="row"><button class="main">Save</button></div></form></section>
   <section class="card"><h2>Spending by category</h2>${categoryBreakdown(tx, out)}</section>
-  <section class="card"><div class="row between head"><h2>This month</h2><button type="button" id="see-all-tx" data-moneyview="history">See full transactions →</button></div>${recentTx.map(x => `<div class="row"><small class="day">${+x.date.slice(8)}/${+x.date.slice(5, 7)}</small><input id="note-${x.id}" data-list="tx-${state.ym}" data-id="${x.id}" data-f="note" value="${esc(x.note)}" aria-label="Description"><input id="amt-${x.id}" class="amt ${x.type}" data-list="tx-${state.ym}" data-id="${x.id}" data-f="amt" data-num inputmode="numeric" value="${x.amt.toLocaleString('id-ID')}" aria-label="${x.type === 'in' ? 'Income' : 'Expense'}"><button data-rm="tx-${state.ym}" data-id="${x.id}" aria-label="Delete">✕</button></div><div class="row"><span class="day"></span>${pick('tx-' + state.ym, { ...x, cat: x.cat || 'Other' }, 'cat', CATS[x.type].map(c => [c, esc(c)]), 'Category')}</div>`).join('') || '<p class="mute">No transactions yet.</p>'}${tx.length > 5 ? `<p class="mute">Menampilkan 5 transaksi terbaru dari ${tx.length} transaksi bulan ini.</p>` : ''}</section>
+  <section class="card"><div class="row between head"><h2>This month</h2><button type="button" id="see-all-tx" data-moneyview="history">See full transactions →</button></div>${recentTx.map(renderRecentRow).join('') || '<p class="mute">No transactions yet.</p>'}${tx.length > 5 ? `<p class="mute">Menampilkan 5 transaksi terbaru dari ${tx.length} transaksi bulan ini.</p>` : ''}</section>
   <section class="card jarbox"><h2>Savings jar</h2><div class="jar" role="img" aria-label="Jar ${pc}% full"><i style="height:${pc}%"></i></div><div class="pct">${pc}%</div><p><b>${rp(saved)}</b> of ${goal ? rp(goal) : 'no target yet'}</p>${num('goal', goal, 'Savings target')}${num('saved', saved, 'Saved so far')}<form id="save" data-keep><div class="row"><input id="amt" inputmode="numeric" placeholder="Amount (Rp)" required aria-label="Amount to add or take"><button class="main" value="1">Add</button><button value="-1">Take</button></div></form></section>`;
 }

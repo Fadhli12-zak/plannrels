@@ -213,6 +213,14 @@ export function attachEvents() {
       state.txPage = Math.max(0, +s.txpage);
       triggerRender();
     }
+    else if (s.txedit) {
+      state.editingTxId = s.txedit;
+      triggerRender();
+    }
+    else if (s.txcancel) {
+      state.editingTxId = null;
+      triggerRender();
+    }
     else if (s.drop) {
       if (state.armed === s.drop) {
         state.armed = null;
@@ -276,6 +284,19 @@ export function attachEvents() {
       $('tx-type').value = 'out';
       state.ym = date.slice(0, 7);
       put(k, { items: [...items(k), x] });
+    }
+    else if (f.id === 'edittx') {
+      const docKey = f.dataset.doc;
+      const id = f.dataset.id;
+      const amt = digits($('etx-amt').value);
+      if (!amt) return;
+      const patch = {
+        note: $('etx-note').value.trim(),
+        amt,
+        cat: $('etx-cat').value
+      };
+      state.editingTxId = null;
+      put(docKey, { items: editItem(docKey, id, patch) });
     }
     else if (f.dataset.add) {
       const k = f.dataset.add;
