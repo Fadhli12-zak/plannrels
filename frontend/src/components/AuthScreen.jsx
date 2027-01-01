@@ -44,7 +44,7 @@ export function AuthScreen({ onSuccess }) {
         <div className="row" style={{ position: 'relative' }}>
           <input
             type={showPass ? 'text' : 'password'}
-            placeholder="Password (min. 6 karakter)"
+            placeholder="Password (min. 6 characters)"
             required
             minLength={6}
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -55,7 +55,7 @@ export function AuthScreen({ onSuccess }) {
           <button
             type="button"
             onClick={() => setShowPass(s => !s)}
-            aria-label={showPass ? 'Sembunyikan password' : 'Lihat password'}
+            aria-label={showPass ? 'Hide password' : 'Show password'}
             style={{
               position: 'absolute',
               right: 8,
@@ -90,7 +90,7 @@ export function AuthScreen({ onSuccess }) {
         )}
         <div className="row" style={{ marginTop: 14 }}>
           <button type="submit" className="main" disabled={busy} style={{ flex: 1 }}>
-            {busy ? 'Memproses…' : mode === 'login' ? 'Masuk' : 'Daftar & Masuk'}
+            {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
           </button>
         </div>
         <div className="row" style={{ justifyContent: 'center' }}>
@@ -99,7 +99,7 @@ export function AuthScreen({ onSuccess }) {
             onClick={() => { setMode(m => (m === 'login' ? 'register' : 'login')); setError(''); }}
             style={{ background: 'transparent', borderColor: 'transparent', boxShadow: 'none', color: 'var(--blue)' }}
           >
-            {mode === 'login' ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Masuk'}
+            {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
           </button>
         </div>
       </form>

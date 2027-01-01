@@ -73,7 +73,7 @@ function TransactionHistoryPage() {
 
   <section class="card">
     <div class="row between head">
-      <h2>Filter &amp; rentang waktu</h2>
+      <h2>Filter &amp; date range</h2>
       <span class="mute"><b>${esc(subtitle)}</b></span>
     </div>
     ${chips('txmode', ['all', 'range'], state.txMode || 'all', v => (v === 'all' ? 'All' : 'Custom date range'))}
@@ -104,7 +104,7 @@ function TransactionHistoryPage() {
   <section class="card">
     <div class="row between head">
       <h2>${isRange ? 'Filtered transactions' : monthLabel(activeMonth)}</h2>
-      <span class="mute">${tableRows.length} transaksi</span>
+      <span class="mute">${tableRows.length} ${tableRows.length === 1 ? 'transaction' : 'transactions'}</span>
     </div>
     ${
       tableRows.length
@@ -136,14 +136,14 @@ function TransactionHistoryPage() {
               </tbody>
             </table>
           </div>`
-        : '<p class="mute">Tidak ada transaksi pada rentang waktu ini.</p>'
+        : '<p class="mute">No transactions in this date range.</p>'
     }
     ${
       !isRange && months.length > 1
         ? `<div class="tx-pager">
-            <button type="button" data-txpage="${pageIndex + 1}" ${pageIndex >= months.length - 1 ? 'disabled' : ''}>‹ Bulan sebelumnya</button>
+            <button type="button" data-txpage="${pageIndex + 1}" ${pageIndex >= months.length - 1 ? 'disabled' : ''}>‹ Previous month</button>
             <span class="mute"><b>${monthLabel(activeMonth)}</b> · Page ${pageIndex + 1} of ${months.length}</span>
-            <button type="button" data-txpage="${pageIndex - 1}" ${pageIndex <= 0 ? 'disabled' : ''}>Bulan berikutnya ›</button>
+            <button type="button" data-txpage="${pageIndex - 1}" ${pageIndex <= 0 ? 'disabled' : ''}>Next month ›</button>
           </div>`
         : ''
     }
@@ -186,7 +186,7 @@ export function MoneyPage() {
     }
     return `<div class="tx-item">
       <div class="tx-item-info">
-        <b>${esc(x.note || 'Tanpa keterangan')}</b>
+        <b>${esc(x.note || 'No description')}</b>
         <div class="tx-item-meta">
           <span>${+x.date.slice(8)}/${+x.date.slice(5, 7)}</span>
           <span class="tx-pill">${esc(x.cat || 'Other')}</span>
@@ -203,6 +203,6 @@ export function MoneyPage() {
   return `${title('Money')}<section class="card"><div class="row between head"><button id="mprev" data-ym="-1" aria-label="Previous month">‹</button><h2>${MONTHS[+state.ym.slice(5) - 1]} ${state.ym.slice(0, 4)}</h2><button id="mnext" data-ym="1" aria-label="Next month">›</button></div><div class="stats"><div><p class="mute">Income</p><b class="in">${rp(inc)}</b></div><div><p class="mute">Expenses</p><b class="out">${rp(out)}</b></div><div><p class="mute">Left</p><b>${rp(inc - out)}</b></div></div></section>
   <section class="card"><h2>Add a transaction</h2><form id="addtx" data-keep><div class="fields"><select id="tx-type" aria-label="Type"><option value="out">Expense</option><option value="in">Income</option></select><select id="tx-cat" aria-label="Category">${CATS.out.map(c => `<option>${esc(c)}</option>`).join('')}</select><input id="tx-amt" inputmode="numeric" placeholder="Amount (Rp)" required aria-label="Amount"><input id="tx-note" placeholder="Description (optional)" maxlength="80" aria-label="Description"><input type="date" id="tx-date" value="${state.ym === now.slice(0, 7) ? now : state.ym + '-01'}" required aria-label="Date"></div><div class="row"><button class="main">Save</button></div></form></section>
   <section class="card"><h2>Spending by category</h2>${categoryBreakdown(tx, out)}</section>
-  <section class="card"><div class="row between head"><h2>This month</h2><button type="button" id="see-all-tx" data-moneyview="history">See full transactions →</button></div>${recentTx.map(renderRecentRow).join('') || '<p class="mute">No transactions yet.</p>'}${tx.length > 5 ? `<p class="mute">Menampilkan 5 transaksi terbaru dari ${tx.length} transaksi bulan ini.</p>` : ''}</section>
+  <section class="card"><div class="row between head"><h2>This month</h2><button type="button" id="see-all-tx" data-moneyview="history">See full transactions →</button></div>${recentTx.map(renderRecentRow).join('') || '<p class="mute">No transactions yet.</p>'}${tx.length > 5 ? `<p class="mute">Showing 5 latest of ${tx.length} transactions this month.</p>` : ''}</section>
   <section class="card jarbox"><h2>Savings jar</h2><div class="jar" role="img" aria-label="Jar ${pc}% full"><i style="height:${pc}%"></i></div><div class="pct">${pc}%</div><p><b>${rp(saved)}</b> of ${goal ? rp(goal) : 'no target yet'}</p>${num('goal', goal, 'Savings target')}${num('saved', saved, 'Saved so far')}<form id="save" data-keep><div class="row"><input id="amt" inputmode="numeric" placeholder="Amount (Rp)" required aria-label="Amount to add or take"><button class="main" value="1">Add</button><button value="-1">Take</button></div></form></section>`;
 }
