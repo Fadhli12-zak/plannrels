@@ -88,7 +88,7 @@ export function attachEvents() {
     const s = b.dataset;
     const plan = patch => put('wplan', patch);
 
-    if (s.tab) { state.tab = +s.tab; state.armed = null; state.ysel = null; triggerRender(); }
+    if (s.tab) { state.tab = +s.tab; state.armed = null; state.ysel = null; state.moneyView = 'overview'; triggerRender(); }
     else if (s.go) { state.tab = TABS.indexOf(s.go); triggerRender(); }
     else if (s.logout) { window.plannerLogout?.(); }
     else if (s.del) {
@@ -192,6 +192,25 @@ export function attachEvents() {
     }
     else if (s.ym) {
       state.ym = iso(new Date(+state.ym.slice(0, 4), +state.ym.slice(5) - 1 + +s.ym, 1)).slice(0, 7);
+      triggerRender();
+    }
+    else if (s.moneyview) {
+      state.moneyView = s.moneyview;
+      state.txPage = 0;
+      triggerRender();
+      scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    else if (s.txmode) {
+      state.txMode = s.txmode;
+      state.txPage = 0;
+      triggerRender();
+    }
+    else if (s.txtypefilter) {
+      state.txTypeFilter = s.txtypefilter;
+      triggerRender();
+    }
+    else if (s.txpage != null) {
+      state.txPage = Math.max(0, +s.txpage);
       triggerRender();
     }
     else if (s.drop) {
@@ -305,6 +324,8 @@ export function attachEvents() {
     else if (s.rdone) put(rkey(), { done: { ...get(rkey()).done, [s.rdone]: el.checked } });
     else if (el.id === 'moodday') { if (el.value && el.value <= iso(new Date())) { state.ysel = el.value; state.yr = +state.ysel.slice(0, 4); setTimeout(triggerRender, 200); } }
     else if (el.id === 'tx-type') $('tx-cat').innerHTML = CATS[el.value].map(c => `<option>${esc(c)}</option>`).join('');
+    else if (el.id === 'tx-from') { state.txFrom = el.value; triggerRender(); }
+    else if (el.id === 'tx-to') { state.txTo = el.value; triggerRender(); }
     else if (s.hamt) {
       const v = parseFloat(el.value.replace(',', '.')) || 0;
       const day = iso(new Date());
